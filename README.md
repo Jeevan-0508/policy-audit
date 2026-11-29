@@ -125,6 +125,10 @@ not part of the shipped build.
 [RISK//OS](https://github.com/Jeevan-0508/risk-os) ·
 [Freight Risk Atlas](https://github.com/Jeevan-0508/freight-risk-atlas)
 
+## Community testing
+
+Try the [independent reproduction challenge](docs/COMMUNITY_TESTING.md) and share reproducible results, including failures. Contributions and technical criticism are welcome.
+
 ## License
 
 MIT
