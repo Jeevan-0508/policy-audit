@@ -32,7 +32,8 @@ a single compliance percentage.
 <tr>
 <td width="50%" valign="top">
 <strong>See the evidence</strong><br>
-Every result points back to the document, page or section, extracted statement, confidence, and hash.
+Evidence records point back to the document, page or section when available, extracted statement,
+confidence, and document fingerprint.
 </td>
 <td width="50%" valign="top">
 <strong>See the disagreement</strong><br>
@@ -67,10 +68,37 @@ POLICY//AUDIT makes those relationships visible in the browser.
 
 1. **Bring the evidence** — PDF, DOCX, XLSX, CSV, JSON, YAML, TXT, or Markdown.
 2. **Review the findings** — coverage, contradictions, implementation gaps, severity, and agent-governance signals.
-3. **Follow the trail** — every result stays connected to its source passage and document hash.
+3. **Follow the trail** — inspect source references in the Evidence and Findings screens, then print the Reports screen to PDF when a shareable snapshot is needed.
 
 The shipped verdict path is deterministic. A future model provider may add tags, but it cannot override
 classification, matching, status, severity, or finding generation.
+
+### Applicability scope in the current build
+
+Applicability is currently universal. Each requirement's applicability text is reference metadata shown
+to the reviewer; it is not an evaluation filter. The audit evaluates every requirement in the selected
+framework set for the uploaded corpus and does not infer exclusions from an organisation, system,
+use case, jurisdiction, deployment context, or risk tier.
+
+Treat coverage and findings as evidence-review outputs for the selected frameworks, not as a scoped
+compliance result or certification decision. A reviewer must determine which requirements apply and
+record any exclusions outside the current engine.
+
+### Traceability and export today
+
+The **Documents** screen shows each document's ID, filename, file type, size, document fingerprint,
+chunk count, and upload time. The **Evidence** screen shows each extracted statement's evidence ID,
+source filename, page and section when the parser provides them, key statement, confidence, evidence
+type, matched control IDs, and polarity. Finding details connect findings to evidence IDs and expose
+the finding ID, severity, reasoning, remediation, confidence, risk score, frameworks, and requirements.
+
+The **Reports** screen can be printed or saved through the browser's print-to-PDF flow. That PDF
+contains the computed run summary, framework coverage, findings, contradictions, and agent-governance
+summary. It is not a structured evidence export: the current build does not export the full evidence
+register or document fingerprints as JSON/CSV, and working data is lost on refresh. For a reproducible
+handoff, keep the sanitized source files together with the PDF and record the document/evidence IDs,
+source locations, exact statements, and run ID shown in the app. The document fingerprint is a
+lightweight FNV-1a identifier, not cryptographic integrity protection.
 
 <details>
 <summary><strong>What is inside the product</strong></summary>
@@ -114,8 +142,8 @@ bun run build
 The browser audit engine, evidence parsers, framework crosswalk, findings, contradiction checks,
 implementation-gap checks, agent-governance profile, demo corpus, and core screens are implemented.
 
-Exportable audit reports, expanded applicability scoping, and an optional BYOK enhancement layer are
-not part of the shipped build.
+Browser print-to-PDF audit reports are shipped. A structured exportable evidence bundle, expanded
+applicability scoping, and an optional BYOK enhancement layer are not part of the shipped build.
 
 ## Related systems
 
