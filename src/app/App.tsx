@@ -1,5 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
+import { Pilot } from './screens/Pilot';
+import { Inventory } from './screens/Inventory';
 import { Overview } from './screens/Overview';
 import { Upload } from './screens/Upload';
 import { Documents } from './screens/Documents';
@@ -19,6 +21,8 @@ export default function App() {
       <main className="flex-1 overflow-y-auto">
         <Routes>
           <Route path="/" element={<Overview />} />
+          <Route path="/pilot" element={<Pilot />} />
+          <Route path="/inventory" element={<Inventory />} />
           <Route path="/upload" element={<Upload />} />
           <Route path="/documents" element={<Documents />} />
           <Route path="/evidence" element={<Evidence />} />

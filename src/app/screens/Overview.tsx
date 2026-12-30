@@ -64,7 +64,7 @@ export function Overview() {
             <h1 className="text-xl font-semibold">Overview</h1>
             <span className="mono text-2xs uppercase px-2 py-0.5 rounded border border-support/50 text-support">Olympus run complete</span>
           </div>
-          <p className="text-sm text-fg-dim">Evidence coverage, not a compliance score. See Methodology on the Findings screen.</p>
+          <p className="text-sm text-fg-dim">Evidence coverage, not a compliance score. {result.scope ? `System: ${result.scope.systemName}; ${result.scope.decisions.filter(d=>d.status==='UNKNOWN').length} requirements awaiting scope review.` : 'Unscoped diagnostic run.'}</p>
         </div>
         <div className="text-right shrink-0">
           <div className="mono text-2xs uppercase text-fg-mute">{result.run.id}</div>

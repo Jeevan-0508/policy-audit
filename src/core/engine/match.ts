@@ -22,7 +22,10 @@ export function matchRequirement(requirement: Requirement, corpusEvidence: Evide
   const matchedEvidence = corpusEvidence.filter((e) =>
     e.controlIds.some((c) => requirement.controlIds.includes(c))
   );
-  const texts = matchedEvidence.map((e) => e.text);
+  // Negative and conditional passages are relevant context, not affirmative evidence.
+  const positive = matchedEvidence.filter(e=>e.polarity !== 'negative' && e.polarity !== 'conditional');
+  const uncertain = matchedEvidence.some(e=>e.polarity === 'negative' || e.polarity === 'conditional');
+  const texts = positive.map((e) => e.text);
 
   const allExpectations = [...requirement.technicalExpectations, ...requirement.organizationalExpectations];
   const metExpectations = allExpectations.filter((exp) => anyExpectationEvidence(exp, texts));
@@ -35,7 +38,7 @@ export function matchRequirement(requirement: Requirement, corpusEvidence: Evide
 
   let coverageRatio: number;
   if (allExpectations.length === 0) {
-    coverageRatio = matchedEvidence.length > 0 ? 1 : 0;
+    coverageRatio = positive.length > 0 ? 1 : 0;
   } else {
     coverageRatio = metExpectations.length / allExpectations.length;
   }
@@ -43,7 +46,7 @@ export function matchRequirement(requirement: Requirement, corpusEvidence: Evide
   let status: RequirementStatus;
   if (matchedEvidence.length === 0) {
     status = 'MISSING';
-  } else if (coverageRatio >= 0.999) {
+  } else if (coverageRatio >= 0.999 && !uncertain) {
     status = 'SUPPORTED';
   } else {
     status = 'PARTIAL';

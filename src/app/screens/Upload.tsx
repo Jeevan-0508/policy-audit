@@ -1,9 +1,9 @@
 import { useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuditStore } from '../lib/store';
 
 export function Upload() {
-  const { ingested, uploadErrors, status, addFiles, removeDocument, runAuditNow, loadDemoCorpus } = useAuditStore();
+  const { activeSystemId, systems, ingested, uploadErrors, status, addFiles, removeDocument, runAuditNow, loadDemoCorpus } = useAuditStore();
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -34,13 +34,15 @@ export function Upload() {
         </button>
       </div>
 
+      {!activeSystemId && <p className="text-partial mb-4 text-sm">First <Link className="underline" to="/inventory">register or select an AI system</Link> before uploading evidence.</p>}
+      {activeSystemId && <p className="text-sm mb-3">Active workspace: <strong>{systems.find(s=>s.id===activeSystemId)?.name}</strong></p>}
       <div
         className="border border-dashed border-line rounded-md py-12 flex flex-col items-center gap-3 cursor-pointer hover:border-accent/60"
-        onClick={() => inputRef.current?.click()}
+        onClick={() => activeSystemId && inputRef.current?.click()}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
-          if (e.dataTransfer.files.length) void addFiles(e.dataTransfer.files);
+          if (activeSystemId && e.dataTransfer.files.length) void addFiles(e.dataTransfer.files);
         }}
       >
         <div className="text-fg">Drop files here, or click to browse</div>
@@ -94,7 +96,7 @@ export function Upload() {
 
       <button
         className="mt-6 mono text-sm px-5 py-2.5 rounded border border-accent text-accent hover:bg-accent/10 disabled:opacity-40 disabled:cursor-not-allowed"
-        disabled={ingested.length === 0}
+        disabled={!activeSystemId || ingested.length === 0 || status === 'ingesting' || status === 'auditing'}
         onClick={() => {
           runAuditNow();
           navigate('/');

@@ -1,0 +1,57 @@
+"""Local synthetic UI regression; requires Python Playwright and local Chromium."""
+import os
+from playwright.sync_api import sync_playwright, expect
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH","/usr/bin/chromium"),headless=True,args=["--no-sandbox"])
+    page=browser.new_page(viewport={"width":1280,"height":900})
+    page.goto(os.getenv("POLICY_URL","http://127.0.0.1:4179/"))
+    page.get_by_role("link",name="AI System Inventory").click()
+    def register(name):
+        page.get_by_label("System name").fill(name)
+        page.get_by_label("Accountable owner").fill("Synthetic risk team")
+        page.get_by_label("Intended purpose").fill("Review synthetic claims")
+        page.get_by_role("button",name="Create workspace").click()
+        expect(page.get_by_text(f"Scope decisions — {name}")).to_be_visible()
+    register("Alpha test")
+    page.get_by_label("Control",exact=True).select_option("REQ-EUAI-RM-001")
+    page.get_by_label("Review decision").select_option("APPLICABLE")
+    page.get_by_label("Evidence-based rationale").fill("Synthetic preparation review")
+    page.get_by_label("Reviewer",exact=True).fill("Test reviewer")
+    page.get_by_role("button",name="Save scope decision").click()
+    expect(page.get_by_text("1 selected for assessment",exact=False)).to_be_visible()
+    page.get_by_role("link",name="Continue to evidence upload").click()
+    page.locator("input[type=file]").set_input_files({"name":"alpha.txt","mimeType":"text/plain","buffer":b"Risk team reviews controls and keeps risk register."})
+    expect(page.get_by_text("alpha.txt",exact=True)).to_be_visible()
+    page.locator("input[type=file]").set_input_files({"name":"alpha-copy.txt","mimeType":"text/plain","buffer":b"Risk team reviews controls and keeps risk register."})
+    expect(page.get_by_text("Duplicate document bytes",exact=False)).to_be_visible()
+    expect(page.get_by_text("alpha.txt",exact=True)).to_have_count(1)
+    page.get_by_role("button",name="RUN AUDIT",exact=True).click()
+    page.get_by_role("link",name="Requirements",exact=True).click()
+    row=page.locator("tr").filter(has_text="REQ-EUAI-RM-001")
+    expect(row).not_to_contain_text("UNKNOWN")
+    expect(page.locator("tr").filter(has_text="REQ-EUAI-DG-001")).to_contain_text("UNKNOWN")
+    page.get_by_role("link",name="Reports",exact=True).click()
+    page.get_by_label("Finding",exact=True).select_option(index=1)
+    page.get_by_label("Reviewer",exact=True).fill("PRIVATE-REVIEWER")
+    page.get_by_label("Reason / next action").fill("PRIVATE-REASON")
+    page.get_by_role("button",name="Record review").click()
+    expect(page.get_by_text("Reviewer disposition recorded.",exact=False)).to_be_visible()
+    with page.expect_download() as downloaded:
+        page.get_by_role("button",name="EXPORT REDACTED JSON").click()
+    import json,hashlib
+    raw=downloaded.value.path().read_text()
+    report=json.loads(raw)
+    assert "PRIVATE-" not in raw and "alpha.txt" not in raw
+    assert report["payload"]["reviews"][0]["disposition"] == "NEEDS_EVIDENCE"
+    actual=hashlib.sha256(json.dumps(report["payload"],sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+    assert actual==report["integrity"]["digest"]
+    page.get_by_role("link",name="AI System Inventory").click()
+    register("Beta test")
+    page.get_by_role("link",name="Continue to evidence upload").click()
+    expect(page.get_by_text("alpha.txt",exact=True)).to_have_count(0)
+    page.get_by_role("link",name="AI System Inventory").click()
+    page.get_by_role("button",name="Alpha test",exact=False).click()
+    page.get_by_role("link",name="Continue to evidence upload").click()
+    expect(page.get_by_text("alpha.txt",exact=True)).to_be_visible()
+    print("PASS: named systems, explicit decision, UNKNOWN not supported, isolated corpus switching, duplicate bytes rejected, reviewer record and redacted JSON digest verified")
+    browser.close()

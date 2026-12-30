@@ -20,7 +20,7 @@ bun run build
 bun run preview
 ```
 
-The project is a static Vite build. No application server or database is configured in the repository.
+The public demonstration is a static Vite build. For the private authenticated companion integration service, see [Private pilot deployment](PRIVATE-PILOT.md) and [Companion integration](COMPANION-INTEGRATION.md).
 
 ## Supported uploads
 

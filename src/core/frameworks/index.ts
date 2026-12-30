@@ -13,9 +13,12 @@ export const FRAMEWORK_META: Record<FrameworkId, FrameworkMeta> = {
     id: 'eu-ai-act',
     name: 'EU Artificial Intelligence Act',
     shortName: 'EU AI Act',
-    version: 'Regulation (EU) 2024/1689',
+    version: 'Regulation (EU) 2024/1689, amended by (EU) 2026/1744',
     description: 'Risk-tiered EU regulation for AI systems: prohibited practices, high-risk obligations, transparency, GPAI.',
-    referenceUrl: 'https://artificialintelligenceact.eu/',
+    referenceUrl: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj',
+    authority: 'law',
+    reviewedOn: '2026-12-30',
+    sourceNotes: 'Original regulation plus amendment (EU) 2026/1744: Chapter III sections 1–3 generally apply to Annex III high-risk systems from 2027-12-02 and Annex I from 2028-08-02, except Article 6(5). Article 111 transition rules, role, category and exceptions require review. Curated mappings are not legal determinations.',
   },
   'iso-42001': {
     id: 'iso-42001',
@@ -23,7 +26,10 @@ export const FRAMEWORK_META: Record<FrameworkId, FrameworkMeta> = {
     shortName: 'ISO 42001',
     version: '2023',
     description: 'Management-system standard for governing AI across an organization: leadership, risk, lifecycle, operations.',
-    referenceUrl: 'https://www.iso.org/standard/81230.html',
+    referenceUrl: 'https://www.iso.org/standard/42001',
+    authority: 'standard',
+    reviewedOn: '2026-12-30',
+    sourceNotes: 'Public edition and scope verified. Original paraphrased engineering mappings; validate individual clauses using a licensed copy before certification.',
   },
   'iso-23894': {
     id: 'iso-23894',
@@ -32,6 +38,9 @@ export const FRAMEWORK_META: Record<FrameworkId, FrameworkMeta> = {
     version: '2023',
     description: 'Guidance on integrating risk management into AI-related activities and functions.',
     referenceUrl: 'https://www.iso.org/standard/77304.html',
+    authority: 'voluntary-guidance',
+    reviewedOn: '2026-12-30',
+    sourceNotes: 'Public edition and scope verified; risk-management guidance, not a certification requirement. Individual clause mapping requires licensed-source review.',
   },
   'nist-ai-rmf': {
     id: 'nist-ai-rmf',
@@ -39,7 +48,10 @@ export const FRAMEWORK_META: Record<FrameworkId, FrameworkMeta> = {
     shortName: 'NIST AI RMF',
     version: '1.0',
     description: 'GOVERN / MAP / MEASURE / MANAGE functions for trustworthy AI risk management.',
-    referenceUrl: 'https://www.nist.gov/itl/ai-risk-management-framework',
+    referenceUrl: 'https://doi.org/10.6028/NIST.AI.100-1',
+    authority: 'voluntary-guidance',
+    reviewedOn: '2026-12-30',
+    sourceNotes: 'Published AI RMF 1.0; the December 2026 draft revision is not adopted into this catalogue. Voluntary guidance, not regulation.',
   },
   'ai-security': {
     id: 'ai-security',
@@ -48,6 +60,9 @@ export const FRAMEWORK_META: Record<FrameworkId, FrameworkMeta> = {
     version: '2024',
     description: 'Security controls for LLM and agentic AI systems synthesized from OWASP and MITRE ATLAS concepts.',
     referenceUrl: 'https://owasp.org/www-project-top-10-for-large-language-model-applications/',
+    authority: 'internal-model',
+    reviewedOn: null,
+    sourceNotes: 'Project-authored synthesis; specific upstream control mapping and version require separate review.',
   },
   'agent-governance': {
     id: 'agent-governance',
@@ -56,6 +71,9 @@ export const FRAMEWORK_META: Record<FrameworkId, FrameworkMeta> = {
     version: '1.0',
     description: 'POLICY//AUDIT\u2019s own control model for identity, least privilege, tool governance, approval, kill switch, logging, monitoring, incident and change management in agentic systems.',
     referenceUrl: '',
+    authority: 'internal-model',
+    reviewedOn: null,
+    sourceNotes: 'Project-authored control model, not an external regulatory standard.',
   },
 };
 

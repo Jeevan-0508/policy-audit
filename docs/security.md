@@ -10,11 +10,11 @@ When a pattern is found, the application records an `InjectionFlag` with a snipp
 
 ## Browser-local processing
 
-The current store keeps ingested documents and audit results in memory. The repository contains no database, API server, authentication layer, telemetry client, or persistence adapter. Closing or refreshing the browser discards the working corpus.
+The public workbench keeps ordinary ingested documents and audit results in memory. Closing or refreshing discards that working corpus. The opt-in private loopback service authenticates separate roles and retains encrypted companion artifact bytes and system metadata in SQLite. See PRIVATE-PILOT.md.
 
 ## File fingerprinting
 
-The document record includes a deterministic FNV-1a fingerprint derived from up to the first 1,000,000 characters plus the file size. This is useful for a lightweight local identifier, but it is not a cryptographic hash and must not be treated as one.
+Documents use SHA-256 over all original bytes and workspace-specific duplicate checks. The digest does not establish source truth or authenticity. Browser snapshots are not independently durable. Private pilot consistency is not external signing or production identity.
 
 ## Privacy limitations
 

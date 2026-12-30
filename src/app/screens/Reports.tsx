@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { buildPortableReport, type FindingReview } from '@core/engine/report';
 import { useAuditStore } from '../lib/store';
 import { EmptyState } from '../components/StatCard';
 import { FRAMEWORK_META, CONTROLS } from '@core/frameworks';
@@ -11,7 +13,17 @@ const SEVERITY_CLASS: Record<string, string> = {
 };
 
 export function Reports() {
-  const { result } = useAuditStore();
+  const { result, reviewFinding } = useAuditStore();
+  const [selected,setSelected]=useState('');
+  const [reviewer,setReviewer]=useState('');
+  const [rationale,setRationale]=useState('');
+  const [disposition,setDisposition]=useState<FindingReview['disposition']>('NEEDS_EVIDENCE');
+  const [message,setMessage]=useState('');
+  const exportReport=async()=>{if(!result)return;try{
+    const report=await buildPortableReport(result);const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`policy-audit-${result.run.id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    setMessage('Redacted, unsigned integrity report exported.');
+  }catch(e){setMessage((e as Error).message);}};
 
   if (!result) {
     return (
@@ -38,12 +50,23 @@ export function Reports() {
         >
           PRINT / EXPORT PDF
         </button>
+        <button className="mono text-2xs px-4 py-2 rounded border border-accent text-accent" onClick={()=>void exportReport()}>EXPORT REDACTED JSON</button>
       </div>
       <p className="text-sm text-fg-dim mb-6 no-print">
         Browser print-to-PDF, no server round trip. Everything below is exactly what the app computed;
         nothing is reformatted for the report.
       </p>
 
+      {message&&<p role="status" className="text-sm text-accent mb-3">{message}</p>}
+      {result.scope&&<p className="text-sm text-fg-dim mb-4">Scope: {result.scope.systemName} · {result.scope.reviewDate} · {result.scope.decisions.filter(d=>d.status==='APPLICABLE').length} applicable · {result.scope.decisions.filter(d=>d.status==='UNKNOWN').length} unknown · {result.scope.decisions.filter(d=>d.status==='FUTURE').length} future · {result.scope.decisions.filter(d=>d.status==='NOT_APPLICABLE').length} not applicable. Only applicable controls enter coverage.</p>}
+      <form className="border border-line rounded p-4 mb-5 space-y-3 no-print" onSubmit={e=>{e.preventDefault();try{reviewFinding(selected,{disposition,reviewer,rationale,reviewedOn:new Date().toISOString().slice(0,10)});setMessage('Reviewer disposition recorded. Engine finding unchanged.');}catch(e){setMessage((e as Error).message);}}}>
+        <h2 className="font-medium">Reviewer disposition (not a compliance verdict)</h2>
+        <label className="block text-sm">Finding<select aria-label="Finding" className="bg-ink-800 border border-line rounded w-full p-2" required value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Select a finding</option>{findings.map(f=><option key={f.id} value={f.id}>{f.id} {f.title}</option>)}</select></label>
+        <label className="block text-sm">Disposition<select aria-label="Disposition" className="bg-ink-800 border border-line rounded w-full p-2" value={disposition} onChange={e=>setDisposition(e.target.value as FindingReview['disposition'])}>{['NEEDS_EVIDENCE','REVIEWED','REMEDIATION_PLANNED'].map(d=><option key={d}>{d}</option>)}</select></label>
+        <label className="block text-sm">Reviewer<input required maxLength={160} className="bg-ink-800 border border-line rounded w-full p-2" value={reviewer} onChange={e=>setReviewer(e.target.value)}/></label>
+        <label className="block text-sm">Reason / next action<textarea required maxLength={3000} className="bg-ink-800 border border-line rounded w-full p-2" value={rationale} onChange={e=>setRationale(e.target.value)}/></label>
+        <button className="border border-accent text-accent rounded px-3 py-2">Record review</button>
+      </form>
       <div className="mb-8">
         <h2 className="text-2xl font-bold mb-1">POLICY//AUDIT &mdash; Evidence Audit Report</h2>
         <div className="text-sm text-fg-dim">
@@ -113,6 +136,7 @@ export function Reports() {
                 <td className={`p-2 mono text-2xs ${SEVERITY_CLASS[f.severity]}`}>{f.severity}</td>
                 <td className="p-2">
                   {f.title}
+                  {result.reviews?.[f.id]&&<div className="text-2xs text-accent">Reviewer disposition: {result.reviews[f.id].disposition} · {result.reviews[f.id].reviewer}</div>}
                   <div className="text-2xs text-fg-mute mt-0.5">{f.reasoning}</div>
                 </td>
                 <td className="p-2 text-2xs">{CONTROLS[f.controlId]?.name ?? f.controlId}</td>
@@ -162,6 +186,7 @@ export function Reports() {
         </section>
       )}
 
+      {(result.companionObservations?.length??0)>0&&<section className="mb-8"><h3 className="font-medium">Companion evidence observations</h3>{result.companionObservations!.map(o=><div key={o.kind+o.sourceSha256} className="border border-line rounded p-3"><strong>{o.kind} · {o.verification}</strong><p className="text-2xs break-all">{o.sourceSha256}</p><p className="text-sm">Operator assigned; not a legal compliance determination.</p></div>)}</section>}
       <section className="text-2xs text-fg-mute border-t border-line pt-4">
         POLICY//AUDIT is an engineering and governance assessment tool. It does not provide legal advice
         and does not independently establish legal compliance. Requirement text is a paraphrased, curated

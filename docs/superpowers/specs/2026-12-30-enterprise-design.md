@@ -1,0 +1,13 @@
+# POLICY//AUDIT enterprise technical candidate
+## Goal and scope
+An evidence-driven AI governance workspace for risk and compliance reviewers. Retain the existing browser-local deterministic engine and build a separately deployable authenticated private pilot; never send evidence to the public static demo or to a model by default. Assess evidence coverage, not legal compliance. Keep public main and the user's original checkout untouched until verified release.
+## Approach
+Incrementally extend the existing TypeScript application and its core engine rather than rewriting the product or combining all three repositories into one service. Integration through pinned, verified portable evidence artifacts, with explicit trust, provenance, scope and reviewer decisions; links alone are not integration. Prefer official public source references, original control summaries and versioned mappings; do not reproduce proprietary standards. Preserve unknown/not applicable/future date distinctions. 
+## Phases and completion gates
+1. Regulatory intelligence: catalogue source status, editions, references, review dates and conditional applicability dates. Regression and documented source review.
+2. AI inventory: scoped systems, purposes, owners, actor roles and framework selections; applicability is independently recorded, unknown when ambiguous, not universally assumed.
+3. Evidence: cryptographic digest of input bytes, deduplication, bounded ingestion, per-system attribution and immutable history in pilot storage, separate provenance and authenticity.
+4. Assessment: transparent deterministic evidence-level findings and remediation, reviewer decision and scope, coverage denominators exclude unknown/not-applicable; reports export reproducibly. Validate against synthetic known cases.
+5. Integration: pinned Agent Receipt and Causal Proof artifact contracts; verify with their authoritative verifiers, bound to named systems, reject unverified/unsupported records, retain outcome/trust distinction. Demonstrate one complete synthetic incident workflow involving both products.
+6. Enterprise security: authenticated local/private service, roles and isolation, external identity/signing where supported, durable storage, privacy, audit export and recovery. No whole-host claims.
+7. Production validation: frozen technical candidate, test suite, clean build, browser workflow and release instructions; internal independent-style review and deployment rehearsal. Publish GitHub release only after gates. External qualified assessment, production identity/key administration, consenting user pilot and operational acceptance are separate gates, owned by Jeevan and reviewers; no certification claim.

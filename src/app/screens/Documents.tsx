@@ -24,7 +24,7 @@ export function Documents() {
               <th className="px-4 py-2">Filename</th>
               <th className="px-4 py-2">Type</th>
               <th className="px-4 py-2">Size</th>
-              <th className="px-4 py-2">Hash</th>
+              <th className="px-4 py-2">SHA-256 source digest</th>
               <th className="px-4 py-2">Chunks</th>
               <th className="px-4 py-2">Uploaded</th>
             </tr>
@@ -36,7 +36,7 @@ export function Documents() {
                 <td className="px-4 py-2">{i.document.filename}</td>
                 <td className="px-4 py-2 mono text-2xs uppercase">{i.document.fileType}</td>
                 <td className="px-4 py-2 mono text-2xs">{(i.document.sizeBytes / 1024).toFixed(1)} KB</td>
-                <td className="px-4 py-2 mono text-2xs text-fg-mute">{i.document.hash}</td>
+                <td className="px-4 py-2 mono text-2xs text-fg-mute"><span className="break-all" title="Source byte integrity only; not source authenticity">{i.document.hash}</span></td>
                 <td className="px-4 py-2 mono text-2xs">{i.chunks.length}</td>
                 <td className="px-4 py-2 mono text-2xs text-fg-mute">{new Date(i.document.uploadedAt).toLocaleString()}</td>
               </tr>
