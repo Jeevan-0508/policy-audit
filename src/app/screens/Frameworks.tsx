@@ -24,6 +24,9 @@ export function Frameworks() {
               </div>
               <div className="text-sm text-fg-dim mb-3">{fw.name}</div>
               <p className="text-sm text-fg-dim mb-3">{fw.description}</p>
+              <p className="text-2xs text-fg-dim mb-2">{fw.authority} · {fw.reviewedOn ? `Source checked ${fw.reviewedOn}` : 'Mapping review pending'}</p>
+              <p className="text-sm text-fg-dim mb-3">{fw.sourceNotes}</p>
+              {fw.id === 'eu-ai-act' && <a className="text-2xs text-accent mono block mb-2" href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj" target="_blank" rel="noreferrer">2026 AMENDMENT &rarr;</a>}
               <div className="mono text-2xs text-fg-mute">
                 {count} requirements{coverage ? ` \u00b7 ${coverage.supportedPct}% supported` : ''}
               </div>

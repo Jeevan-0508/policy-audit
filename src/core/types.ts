@@ -26,6 +26,10 @@ export interface FrameworkMeta {
   description: string;
   /** Public reference for the framework, not a reproduction of its text. */
   referenceUrl: string;
+  authority: 'law' | 'standard' | 'voluntary-guidance' | 'internal-model';
+  /** Date the public source metadata was checked, not legal approval. */
+  reviewedOn: string | null;
+  sourceNotes: string;
 }
 
 /**
@@ -145,7 +149,8 @@ export interface Requirement {
   organizationalExpectations: string[];
   relatedRequirementIds: string[];
   version: string;
-  effectiveDate: string;
+  /** Single known application date when unambiguous; null requires scoping and review. For guidance, source publication date. */
+  effectiveDate: string | null;
   source: string;
 }
 
