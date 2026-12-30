@@ -1,29 +1,40 @@
 name: ci
-
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.14
-
-      - name: install
-        run: bun install --frozen-lockfile
-
-      - name: typecheck
-        run: bun run typecheck
-
-      - name: test
-        run: bun test
-
-      - name: build
-        run: bun run build
+          bun-version: 1.5.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun audit
+      - run: bun run build
+      - name: Fetch pinned sibling projects
+        run: |
+          git clone --no-checkout https://github.com/Jeevan-0508/agent-receipt.git "$RUNNER_TEMP/receipt"
+          git -C "$RUNNER_TEMP/receipt" checkout --detach 6c5fb3dd50b249ed556b2c951aafc01061c2719d
+          git clone --no-checkout https://github.com/Jeevan-0508/causal-proof.git "$RUNNER_TEMP/causal"
+          git -C "$RUNNER_TEMP/causal" checkout --detach 1889966fccecd8283c97c08e149ec2f9f004854f
+          npm ci --prefix "$RUNNER_TEMP/receipt"
+          npm ci --prefix "$RUNNER_TEMP/causal"
+          cd "$RUNNER_TEMP/receipt" && npx playwright install --with-deps chromium
+      - name: Real companion and private pilot checks
+        env:
+          PA_RECEIPT_TEST_ROOT: ${{ runner.temp }}/receipt
+          PA_CAUSAL_TEST_ROOT: ${{ runner.temp }}/causal
+        run: |
+          node --test server/companion.test.mjs server/pilot.test.mjs
+          node server/pilot.browser.mjs

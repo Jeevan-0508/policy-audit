@@ -20,7 +20,7 @@ an auditable set of supported, partial, missing, and conflicting findings.
 It is built for people who need to review AI governance evidence without hiding the uncertainty behind
 a single compliance percentage.
 
-`LOCAL` · `DETERMINISTIC` · `NO BACKEND` · `OPEN SOURCE`
+`LOCAL-FIRST` · `DETERMINISTIC` · `PRIVATE PILOT` · `OPEN SOURCE`
 
 ## The product in one view
 
@@ -86,12 +86,11 @@ classification, matching, status, severity, or finding generation.
 <summary><strong>Trust boundaries and limitations</strong></summary>
 <br>
 
-Documents are processed locally in the browser. There is no backend, account, database, or upload
-service in this build. The project does not provide legal advice, establish regulatory compliance, or
+The public demonstration processes documents in browser memory. A separately launched local private pilot uses explicit role credentials, SQLite, authenticated encrypted companion artifacts and evidence verification without exposing a public upload service. The project does not provide legal advice, establish regulatory compliance, or
 claim that a missing finding proves a control is absent.
 
 The framework content is curated and paraphrased for evidence matching. Applicability scoping is
-currently assumed universal.
+now must be scoped by a reviewer for registered systems; the synthetic demonstration is deliberately unscoped for legal applicability.
 </details>
 
 ## Run it locally
@@ -104,7 +103,7 @@ bun run dev
 Verification:
 
 ```bash
-bun test          # 12 deterministic tests
+bun run test      # deterministic core tests
 bun run typecheck
 bun run build
 ```
@@ -114,8 +113,15 @@ bun run build
 The browser audit engine, evidence parsers, framework crosswalk, findings, contradiction checks,
 implementation-gap checks, agent-governance profile, demo corpus, and core screens are implemented.
 
-Exportable audit reports, expanded applicability scoping, and an optional BYOK enhancement layer are
-not part of the shipped build.
+The 0.2.0-beta.1 technical candidate includes system inventory, reviewer-recorded applicability, SHA-256 source-byte custody, separate reviewer dispositions, redacted reports, and a private role-scoped pilot service integrating the published Agent Receipt and Causal Proof verifiers.
+
+**This is a locally validated enterprise pilot candidate, not an enterprise-certified product.** Public Pages contains the browser demo only; do not upload private evidence to a public demo or untrusted browser. Production identity/key administration, independently verified control mapping, external security review and real customer acceptance remain gated.
+
+- [Private pilot setup and operational limits](docs/PRIVATE-PILOT.md)
+- [Agent Receipt and Causal Proof integrations](docs/COMPANION-INTEGRATION.md)
+- [Regulatory source register](docs/REGULATORY-SOURCE-REGISTER.md)
+- [Technical candidate tester handoff](docs/TESTER-HANDOFF.md)
+- [Phase status and validation](docs/PHASE-STATUS.md)
 
 ## Related systems
 

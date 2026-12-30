@@ -38,6 +38,7 @@ export async function buildPortableReport(result:AuditResult){
    requirementStatuses:{...result.requirementStatuses},
    coverage:structuredClone(result.coverage),
    findings:result.findings.map(f=>({id:f.id,type:f.type,severity:f.severity,status:f.status,controlId:f.controlId,requirementIds:f.requirementIds,sourceDocumentIds:f.sourceDocumentIds,evidenceIds:f.evidenceIds,riskScore:f.riskScore})),
+   companions:(result.companionObservations??[]).map(o=>({kind:o.kind,systemId:o.systemId,sourceSha256:o.sourceSha256,verification:o.verification,verifierCommit:o.verifierCommit,binding:o.binding,compliance:o.compliance,authenticity:o.authenticity,trust:o.trust})),
    reviews:Object.entries(result.reviews??{}).map(([findingId,r])=>({findingId,disposition:r.disposition,reviewedOn:r.reviewedOn})).sort((a,b)=>a.findingId.localeCompare(b.findingId)),
  };
  return {payload,integrity:{algorithm:'SHA-256',digest:await digest(payload),signed:false}};

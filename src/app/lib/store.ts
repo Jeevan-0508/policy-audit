@@ -6,6 +6,7 @@ import { ingestFile, UnsupportedFileError, FileTooLargeError, type IngestResult 
 import { addDocumentToCorpus } from '@core/parsers/custody';
 import { buildDemoFiles } from '@core/demo/corpus';
 import { ALL_REQUIREMENTS } from '@core/frameworks';
+import { attachCompanionObservations, type CompanionObservation } from '@core/companion';
 import { createDemoSystem, createSystem, type SystemInput, type SystemRecord, type ScopeDecision } from '@core/inventory';
 import type { FrameworkId } from '@core/types';
 
@@ -15,6 +16,9 @@ interface AuditStore {
   systems: SystemRecord[];
   activeSystemId: string | null;
   workspaces: Record<string, Workspace>;
+  companions: Record<string,CompanionObservation[]>;
+  clearPilotWorkspaces: ()=>void;
+  openPilotSystem: (system:{id:string;name:string;owner:string;purpose:string},observations:CompanionObservation[])=>void;
   ingested: IngestResult[];
   uploadErrors: UploadError[];
   result: AuditResult | null;
@@ -35,7 +39,21 @@ const isBusy = (s:AuditStore) => s.status === 'ingesting' || s.status === 'audit
 const emptyWorkspace = (): Workspace => ({ingested:[],result:null,selectedFrameworks:undefined});
 
 export const useAuditStore = create<AuditStore>((set, get) => ({
-  systems:[],activeSystemId:null,workspaces:{},ingested:[],uploadErrors:[],result:null,status:'idle',selectedFrameworks:undefined,
+  systems:[],activeSystemId:null,workspaces:{},companions:{},ingested:[],uploadErrors:[],result:null,status:'idle',selectedFrameworks:undefined,
+  clearPilotWorkspaces: () => {
+    const s=get();if(isBusy(s))throw new Error('Wait for the current audit operation before changing roles.');
+    const ids=new Set(Object.keys(s.companions));
+    const workspaces=Object.fromEntries(Object.entries(s.workspaces).filter(([id])=>!ids.has(id)));
+    const activePrivate=!!s.activeSystemId&&ids.has(s.activeSystemId);
+    set({systems:s.systems.filter(x=>!ids.has(x.id)),workspaces,companions:{},...(activePrivate?{...emptyWorkspace(),activeSystemId:null,uploadErrors:[],status:'idle' as const}:{})});
+  },
+  openPilotSystem: (system,observations) => {
+    if(isBusy(get())||!(/^[a-f0-9-]{36}$/).test(system.id))return;
+    const known=get().systems.some(s=>s.id===system.id);
+    if(!known){const local=createSystem({name:system.name,owner:system.owner,purpose:system.purpose,role:'unknown',risk:'unknown',reviewDate:new Date().toISOString().slice(0,10)});set(s=>({systems:[...s.systems,{...local,id:system.id}]}));}
+    get().selectSystem(system.id);
+    set(s=>({companions:{...s.companions,[system.id]:attachCompanionObservations(system.id,observations)},result:null,status:'idle'}));
+  },
   addSystem: input => {
     if(isBusy(get())) throw new Error('Wait for the current operation to finish.');
     const system = createSystem(input);
@@ -79,7 +97,7 @@ export const useAuditStore = create<AuditStore>((set, get) => ({
     if(isBusy(s) || s.ingested.length===0) return;
     const system=s.systems.find(x=>x.id===s.activeSystemId);if(!system) return;
     set({status:'auditing'});
-    try{set({result:runAudit(s.ingested,s.selectedFrameworks,system),status:'done'});}
+    try{set({result:{...runAudit(s.ingested,s.selectedFrameworks,system),companionObservations:structuredClone(s.companions[system.id]??[])},status:'done'});}
     catch(err){set({result:null,status:'idle',uploadErrors:[{filename:'Audit',message:(err as Error).message}]});}
   },
   loadDemoCorpus: async () => {

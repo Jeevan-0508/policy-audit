@@ -40,3 +40,7 @@ Findings retain evidence IDs, source document IDs, requirement IDs, control IDs,
 ## Framework mapping
 
 Framework metadata and requirements live in `src/core/frameworks/`. The current catalogue includes EU AI Act, ISO/IEC 42001, ISO/IEC 23894, NIST AI RMF, AI security, and agent governance requirements. These are portfolio mappings and references, not a legal determination of compliance.
+
+
+## Private pilot and companion verifiers
+A separate Node 24 loopback service, `server/pilot.mjs`, uses configured role-token digests, explicit per-system assignments, SQLite and an operator-managed AES-256-GCM key. It verifies actual raw Agent Receipt and Causal Proof portable packages using pinned released code and independently configured trust material, retains encrypted originals, and records source digests and limited verification observations. A private browser view can open the system in the segregated workbench and add both observations to the redacted report. This does not promote companion results to legal compliance or establish real-world source authenticity. See PRIVATE-PILOT.md for limitations.

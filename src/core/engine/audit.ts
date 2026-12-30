@@ -9,6 +9,7 @@ import { buildAgentProfiles } from './agentGovernance';
 import { computeFrameworkCoverage } from './coverage';
 import { nextId } from './ids';
 import { selectApplicability, type SystemRecord, type RequirementScope } from '../inventory';
+import type { CompanionObservation } from '../companion';
 import type { FindingReview } from './report';
 import type { RequirementStatus } from '../types';
 import type { IngestResult } from '../parsers';
@@ -24,6 +25,7 @@ export interface AuditResult {
   coverage: FrameworkCoverage[];
   requirementStatuses: Record<string, RequirementStatus>;
   reviews?: Record<string, FindingReview>;
+  companionObservations?: CompanionObservation[];
   scope?: { systemId: string; systemName: string; reviewDate: string; decisions: RequirementScope[] };
 }
 

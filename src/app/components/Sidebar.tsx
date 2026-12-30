@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 
 const NAV_ITEMS: { to: string; label: string }[] = [
   { to: '/', label: 'Overview' },
+  { to: '/pilot', label: 'Private Pilot Integrations' },
   { to: '/inventory', label: 'AI System Inventory' },
   { to: '/upload', label: 'Upload Documents' },
   { to: '/documents', label: 'Documents' },
@@ -43,7 +44,7 @@ export function Sidebar() {
         ))}
       </nav>
       <div className="px-5 py-4 border-t border-line text-2xs text-fg-mute mono">
-        v0.1.0 &middot; local-first &middot; open source
+        v0.2.0-beta.1 &middot; local-first &middot; open source
       </div>
     </aside>
   );

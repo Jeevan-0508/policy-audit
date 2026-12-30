@@ -186,6 +186,7 @@ export function Reports() {
         </section>
       )}
 
+      {(result.companionObservations?.length??0)>0&&<section className="mb-8"><h3 className="font-medium">Companion evidence observations</h3>{result.companionObservations!.map(o=><div key={o.kind+o.sourceSha256} className="border border-line rounded p-3"><strong>{o.kind} · {o.verification}</strong><p className="text-2xs break-all">{o.sourceSha256}</p><p className="text-sm">Operator assigned; not a legal compliance determination.</p></div>)}</section>}
       <section className="text-2xs text-fg-mute border-t border-line pt-4">
         POLICY//AUDIT is an engineering and governance assessment tool. It does not provide legal advice
         and does not independently establish legal compliance. Requirement text is a paraphrased, curated
