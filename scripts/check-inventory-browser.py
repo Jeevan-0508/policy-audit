@@ -30,6 +30,21 @@ with sync_playwright() as p:
     row=page.locator("tr").filter(has_text="REQ-EUAI-RM-001")
     expect(row).not_to_contain_text("UNKNOWN")
     expect(page.locator("tr").filter(has_text="REQ-EUAI-DG-001")).to_contain_text("UNKNOWN")
+    page.get_by_role("link",name="Reports",exact=True).click()
+    page.get_by_label("Finding",exact=True).select_option(index=1)
+    page.get_by_label("Reviewer",exact=True).fill("PRIVATE-REVIEWER")
+    page.get_by_label("Reason / next action").fill("PRIVATE-REASON")
+    page.get_by_role("button",name="Record review").click()
+    expect(page.get_by_text("Reviewer disposition recorded.",exact=False)).to_be_visible()
+    with page.expect_download() as downloaded:
+        page.get_by_role("button",name="EXPORT REDACTED JSON").click()
+    import json,hashlib
+    raw=downloaded.value.path().read_text()
+    report=json.loads(raw)
+    assert "PRIVATE-" not in raw and "alpha.txt" not in raw
+    assert report["payload"]["reviews"][0]["disposition"] == "NEEDS_EVIDENCE"
+    actual=hashlib.sha256(json.dumps(report["payload"],sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+    assert actual==report["integrity"]["digest"]
     page.get_by_role("link",name="AI System Inventory").click()
     register("Beta test")
     page.get_by_role("link",name="Continue to evidence upload").click()
@@ -38,5 +53,5 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Alpha test",exact=False).click()
     page.get_by_role("link",name="Continue to evidence upload").click()
     expect(page.get_by_text("alpha.txt",exact=True)).to_be_visible()
-    print("PASS: named systems, explicit decision, UNKNOWN not supported, isolated corpus switching, duplicate bytes rejected")
+    print("PASS: named systems, explicit decision, UNKNOWN not supported, isolated corpus switching, duplicate bytes rejected, reviewer record and redacted JSON digest verified")
     browser.close()

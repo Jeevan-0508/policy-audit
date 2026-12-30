@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { AuditResult } from '@core/engine/audit';
+import { recordFindingReview, type FindingReview } from '@core/engine/report';
 import { runAudit } from '@core/engine/audit';
 import { ingestFile, UnsupportedFileError, FileTooLargeError, type IngestResult } from '@core/parsers';
 import { addDocumentToCorpus } from '@core/parsers/custody';
@@ -25,6 +26,7 @@ interface AuditStore {
   addFiles: (files: FileList | File[]) => Promise<void>;
   removeDocument: (documentId: string) => void;
   runAuditNow: () => void;
+  reviewFinding: (id:string, review:FindingReview) => void;
   loadDemoCorpus: () => Promise<void>;
   reset: () => void;
   setSelectedFrameworks: (fw: FrameworkId[] | undefined) => void;
@@ -71,6 +73,7 @@ export const useAuditStore = create<AuditStore>((set, get) => ({
     if(isBusy(get())) return;
     set({ingested:get().ingested.filter(i=>i.document.id!==documentId),result:null,status:'idle'});
   },
+  reviewFinding: (id,review) => {const s=get();if(s.result&&!isBusy(s))set({result:recordFindingReview(s.result,id,review)});},
   runAuditNow: () => {
     const s=get();
     if(isBusy(s) || s.ingested.length===0) return;
