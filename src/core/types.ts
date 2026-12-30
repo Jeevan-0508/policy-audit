@@ -98,6 +98,9 @@ export interface GovDocument {
   fileType: SupportedFileType;
   sizeBytes: number;
   hash: string;
+  /** SHA-256 binds exact source bytes; it does not prove truth or origin. */
+  hashAlgorithm?: 'SHA-256';
+  sourceSystemId?: string;
   uploadedAt: string;
   pageCount?: number;
   /** Set when the injection scanner found instruction-like content in the file. */

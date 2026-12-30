@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { AuditResult } from '@core/engine/audit';
 import { runAudit } from '@core/engine/audit';
 import { ingestFile, UnsupportedFileError, FileTooLargeError, type IngestResult } from '@core/parsers';
+import { addDocumentToCorpus } from '@core/parsers/custody';
 import { buildDemoFiles } from '@core/demo/corpus';
 import { ALL_REQUIREMENTS } from '@core/frameworks';
 import { createDemoSystem, createSystem, type SystemInput, type SystemRecord, type ScopeDecision } from '@core/inventory';
@@ -56,11 +57,11 @@ export const useAuditStore = create<AuditStore>((set, get) => ({
     const s=get();
     if(isBusy(s) || !s.activeSystemId) return;
     set({status:'ingesting',result:null});
-    const next=[...s.ingested];
+    let next=[...s.ingested];
     const errors:UploadError[]=[];
     for(const file of Array.from(files)) {
       if(next.length >= 40){errors.push({filename:file.name,message:'Workspace document limit reached (40).'});continue;}
-      try {next.push(await ingestFile(file));}
+      try {next=addDocumentToCorpus(next,await ingestFile(file,s.activeSystemId),s.activeSystemId);}
       catch(err) {errors.push({filename:file.name,message:err instanceof UnsupportedFileError || err instanceof FileTooLargeError?err.message:`Failed to parse ${file.name}: ${(err as Error).message}`});}
     }
     if(get().activeSystemId!==s.activeSystemId) return;

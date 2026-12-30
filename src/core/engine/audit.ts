@@ -32,8 +32,10 @@ export interface AuditResult {
  *   never overrides, and is not wired in by default here).
  */
 export function runAudit(ingested: IngestResult[], frameworkFilter?: FrameworkId[], system?: SystemRecord): AuditResult {
-  const documents = ingested.map((i) => i.document);
-  const evidence: Evidence[] = ingested.flatMap((i) => classifyChunks(i.chunks, i.document.fileType));
+  if (system && ingested.some(i => i.document.sourceSystemId !== system.id)) throw new Error('Evidence belongs to a different or unknown workspace.');
+  const input = structuredClone(ingested);
+  const documents = input.map((i) => i.document);
+  const evidence: Evidence[] = input.flatMap((i) => classifyChunks(i.chunks, i.document.fileType));
 
   const requirements = frameworkFilter?.length
     ? ALL_REQUIREMENTS.filter((r) => frameworkFilter.includes(r.framework))
