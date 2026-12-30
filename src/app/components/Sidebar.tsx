@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 
 const NAV_ITEMS: { to: string; label: string }[] = [
   { to: '/', label: 'Overview' },
+  { to: '/inventory', label: 'AI System Inventory' },
   { to: '/upload', label: 'Upload Documents' },
   { to: '/documents', label: 'Documents' },
   { to: '/evidence', label: 'Evidence' },

@@ -7,13 +7,7 @@ export function Requirements() {
   const { result } = useAuditStore();
   const [frameworkFilter, setFrameworkFilter] = useState<string>('all');
 
-  const statusByReqId = new Map<string, string>();
-  if (result) {
-    for (const f of result.findings) {
-      for (const id of f.requirementIds) statusByReqId.set(id, f.status);
-    }
-  }
-
+  const scopedById = new Map(result?.scope?.decisions.map(d=>[d.requirementId,d]) ?? []);
   const filtered = ALL_REQUIREMENTS.filter((r) => frameworkFilter === 'all' || r.framework === frameworkFilter);
 
   return (
@@ -55,11 +49,7 @@ export function Requirements() {
                 <td className="px-4 py-2 text-fg-dim">{r.domain}</td>
                 {result && (
                   <td className="px-4 py-2">
-                    {statusByReqId.has(r.id) ? (
-                      <StatusBadge status={statusByReqId.get(r.id) as never} />
-                    ) : (
-                      <StatusBadge status={'SUPPORTED' as never} />
-                    )}
+                    {result.requirementStatuses[r.id] ? <StatusBadge status={result.requirementStatuses[r.id]} /> : <span className="text-fg-mute text-2xs">{scopedById.get(r.id)?.status ?? 'NOT EVALUATED'}</span>}
                   </td>
                 )}
               </tr>

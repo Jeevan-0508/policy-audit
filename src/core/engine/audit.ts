@@ -8,6 +8,8 @@ import { detectImplementationGaps } from './implementationGap';
 import { buildAgentProfiles } from './agentGovernance';
 import { computeFrameworkCoverage } from './coverage';
 import { nextId } from './ids';
+import { selectApplicability, type SystemRecord, type RequirementScope } from '../inventory';
+import type { RequirementStatus } from '../types';
 import type { IngestResult } from '../parsers';
 
 export interface AuditResult {
@@ -19,6 +21,8 @@ export interface AuditResult {
   contradictions: Contradiction[];
   agentProfiles: AgentProfile[];
   coverage: FrameworkCoverage[];
+  requirementStatuses: Record<string, RequirementStatus>;
+  scope?: { systemId: string; systemName: string; reviewDate: string; decisions: RequirementScope[] };
 }
 
 /**
@@ -27,7 +31,7 @@ export interface AuditResult {
  *   matching -> deterministic finding engine -> (LLM only ever explains,
  *   never overrides, and is not wired in by default here).
  */
-export function runAudit(ingested: IngestResult[], frameworkFilter?: FrameworkId[]): AuditResult {
+export function runAudit(ingested: IngestResult[], frameworkFilter?: FrameworkId[], system?: SystemRecord): AuditResult {
   const documents = ingested.map((i) => i.document);
   const evidence: Evidence[] = ingested.flatMap((i) => classifyChunks(i.chunks, i.document.fileType));
 
@@ -35,7 +39,12 @@ export function runAudit(ingested: IngestResult[], frameworkFilter?: FrameworkId
     ? ALL_REQUIREMENTS.filter((r) => frameworkFilter.includes(r.framework))
     : ALL_REQUIREMENTS;
 
-  const matches = matchAllRequirements(requirements, evidence);
+  const scope = system ? {systemId:system.id,systemName:system.name,reviewDate:system.reviewDate,
+    decisions:requirements.map(r => selectApplicability(r, system))} : undefined;
+  const applicableIds = new Set(scope?.decisions.filter(d => d.status === 'APPLICABLE').map(d => d.requirementId));
+  const assessed = scope ? requirements.filter(r => applicableIds.has(r.id)) : requirements;
+  const matches = matchAllRequirements(assessed, evidence);
+  const requirementStatuses = Object.fromEntries(matches.map(m => [m.requirement.id,m.status]));
   const coverageFindings = buildCoverageFindings(matches);
   const contradictions = detectContradictions(evidence);
   const conflictFindings = contradictionsToFindings(contradictions);
@@ -55,7 +64,7 @@ export function runAudit(ingested: IngestResult[], frameworkFilter?: FrameworkId
     completedAt: new Date().toISOString(),
     stats: {
       documentsAnalyzed: documents.length,
-      requirementsEvaluated: requirements.length,
+      requirementsEvaluated: assessed.length,
       evidenceItems: evidence.length,
       findings: findings.length,
       criticalFindings: findings.filter((f) => f.severity === 'CRITICAL').length,
@@ -65,5 +74,5 @@ export function runAudit(ingested: IngestResult[], frameworkFilter?: FrameworkId
     },
   };
 
-  return { run, documents, evidence, requirements, findings, contradictions, agentProfiles, coverage };
+  return { run, documents, evidence, requirements, findings, contradictions, agentProfiles, coverage, scope, requirementStatuses };
 }
